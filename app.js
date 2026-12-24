@@ -597,3 +597,52 @@ if (recognition) {
   speechDebug.textContent +=
     'Kalbos atpažinimas nepalaikomas.';
 }
+
+/* Atskiras kalbos atpažinimo bandymas */
+
+const testBtn = document.createElement('button');
+testBtn.textContent = 'Tikrinti tik kalbos atpažinimą';
+testBtn.type = 'button';
+
+speechDebug.before(testBtn);
+
+testBtn.onclick = () => {
+  if (recording) return;
+
+  if (!SpeechAPI) {
+    speechDebug.textContent = 'Nepalaikoma.';
+    return;
+  }
+
+  speechDebug.textContent = 'Atskiras bandymas:\n';
+
+  const test = new SpeechAPI();
+
+  test.lang = 'lt-LT';
+  test.continuous = false;
+  test.interimResults = true;
+
+  test.onstart = () => {
+    speechDebug.textContent += 'Paleista. Kalbėk.\n';
+  };
+
+  test.onresult = e => {
+    speechDebug.textContent +=
+      e.results[e.resultIndex][0].transcript + '\n';
+  };
+
+  test.onerror = e => {
+    speechDebug.textContent +=
+      'Klaida: ' + e.error + '\n';
+  };
+
+  test.onnomatch = () => {
+    speechDebug.textContent += 'Kalba neatpažinta.\n';
+  };
+
+  test.onend = () => {
+    speechDebug.textContent += 'Bandymas baigtas.\n';
+  };
+
+  test.start();
+};
