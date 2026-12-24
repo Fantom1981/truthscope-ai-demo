@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>TruthScope AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="eyebrow">PRIVATUS POKALBIŲ UŽRAŠŲ PROTOTIPAS</div>
+    <h1>TruthScope <span>AI</span></h1>
+    <p>Įrašyk pokalbį, pridėk pastabas ir analizuok teiginių nuoseklumą.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="section-title"><h2>Garso įrašymas</h2><span id="recordStatus" class="pill">Neįrašoma</span></div>
+      <p class="muted">Įrašas saugomas šiame įrenginyje. Prieš įrašydamas kitus žmones, gauk jų sutikimą.</p>
+      <div class="controls">
+        <button id="startBtn" class="primary">Pradėti įrašymą</button>
+        <button id="stopBtn" disabled>Baigti</button>
+      </div>
+      <audio id="audioPlayback" controls hidden></audio>
+      <p id="recordMessage" class="small muted" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Pokalbio tekstas ir pastabos</h2>
+      <label for="transcript">Įklijuok transkripciją arba užrašyk svarbius teiginius</label>
+      <textarea id="transcript" rows="8" placeholder="A: Susitikimas buvo pirmadienį...
+B: Ne, jis buvo antradienį..."></textarea>
+      <button id="saveTextBtn" class="primary">Išsaugoti užrašus šiame telefone</button>
+      <p id="saveMessage" class="small muted" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Nuoseklumo patikra (bandomoji)</h2>
+      <p class="muted">Ši pirmoji versija tik pažymės galimus pasikartojančių teiginių neatitikimus. Tai nėra melo nustatymas ar faktų patvirtinimas.</p>
+      <button id="analyzeBtn">Analizuoti tekstą</button>
+      <div id="analysisResult" class="result" aria-live="polite">Analizės rezultatai bus rodomi čia.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Vietiniai duomenys</h2><button id="clearBtn" class="danger">Išvalyti</button></div>
+      <p class="muted">Užrašai ir garso įrašai saugomi naršyklės vietinėje duomenų bazėje šiame telefone. Išvalius svetainės duomenis, jie gali būti prarasti.</p>
+      <div id="savedList" class="saved-list">Įrašų dar nėra.</div>
+    </section>
+  </main>
+
+  <footer>TruthScope AI · Prototipas v0.1 · Neskirtas melo ar žmogaus patikimumo nustatymui.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
