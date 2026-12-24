@@ -170,7 +170,7 @@ function startSpeech() {
 
   try {
     speechPending = true;
-    recognition.start();
+    recognition.start(currentStream.getAudioTracks()[0]);
   } catch (err) {
     speechPending = false;
     $('recordMessage').textContent =
