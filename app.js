@@ -182,7 +182,7 @@ if (SpeechAPI) {
   recognition = new SpeechAPI();
 
   recognition.lang = 'lt-LT';
-  recognition.continuous = true;
+  recognition.continuous = false;
   recognition.interimResults = true;
 
   recognition.onstart = () => {
