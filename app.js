@@ -556,3 +556,44 @@ $('clearBtn').addEventListener('click', async () => {
       'Nepavyko atidaryti įrašų saugyklos.';
   }
 })();
+
+/* Kalbos atpažinimo diagnostika */
+
+const speechDebug = document.createElement('div');
+
+speechDebug.style.padding = '12px';
+speechDebug.style.margin = '12px 0';
+speechDebug.style.border = '1px solid #64748b';
+speechDebug.style.borderRadius = '12px';
+speechDebug.style.whiteSpace = 'pre-wrap';
+
+speechDebug.textContent = 'Kalbos diagnostika:\n';
+
+$('transcript').before(speechDebug);
+
+if (recognition) {
+  [
+    'start',
+    'audiostart',
+    'soundstart',
+    'speechstart',
+    'result',
+    'speechend',
+    'soundend',
+    'audioend',
+    'error',
+    'end',
+    'nomatch'
+  ].forEach(name => {
+    recognition.addEventListener(name, event => {
+      speechDebug.textContent +=
+        new Date().toLocaleTimeString('lt-LT') +
+        ' | ' + name +
+        (event.error ? ' | ' + event.error : '') +
+        '\n';
+    });
+  });
+} else {
+  speechDebug.textContent +=
+    'Kalbos atpažinimas nepalaikomas.';
+}
