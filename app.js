@@ -556,3 +556,168 @@ $('clearBtn').addEventListener('click', async () => {
       'Nepavyko atidaryti įrašų saugyklos.';
   }
 })();
+
+/* TruthScope AI v0.3.0 - Live analysis */
+
+const livePanel = document.createElement('div');
+livePanel.style.padding = '14px';
+livePanel.style.margin = '12px 0';
+livePanel.style.border = '1px solid #64748b';
+livePanel.style.borderRadius = '12px';
+
+const liveTitle = document.createElement('h3');
+liveTitle.textContent = 'Analizė realiuoju laiku';
+
+const liveStatus = document.createElement('p');
+liveStatus.textContent = 'Laukiama pokalbio...';
+
+const liveWarnings = document.createElement('div');
+
+livePanel.appendChild(liveTitle);
+livePanel.appendChild(liveStatus);
+livePanel.appendChild(liveWarnings);
+
+$('transcript').after(livePanel);
+
+let liveSession = 0;
+let liveAlerts = new Set();
+
+function normalizeLive(text) {
+  return text.toLocaleLowerCase('lt-LT')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function liveWords(text) {
+  return normalizeLive(text)
+    .split(' ')
+    .filter(w => w.length >= 4);
+}
+
+function liveNegation(text) {
+  return /(^|\s)(nebuvo|neturiu|neturėjau|nedariau|nepadariau|nemačiau|negirdėjau|nežinau|niekada|ne)(\s|$)/u
+    .test(normalizeLive(text));
+}
+
+function liveNumbers(text) {
+  return text.match(/\d+(?:[.,]\d+)?/g) || [];
+}
+
+function liveDays(text) {
+  return normalizeLive(text).match(
+    /pirmadien\p{L}*|antradien\p{L}*|trečiadien\p{L}*|ketvirtadien\p{L}*|penktadien\p{L}*|šeštadien\p{L}*|sekmadien\p{L}*/gu
+  ) || [];
+}
+
+function addLiveWarning(type, a, b) {
+  const key = type + normalizeLive(a) + normalizeLive(b);
+
+  if (liveAlerts.has(key)) return;
+
+  liveAlerts.add(key);
+
+  const warning = document.createElement('div');
+
+  warning.style.borderLeft = '4px solid #f59e0b';
+  warning.style.padding = '10px';
+  warning.style.marginTop = '10px';
+  warning.style.whiteSpace = 'pre-wrap';
+
+  warning.textContent =
+    '⚠ ' + type + '\n\n' +
+    'Ankstesnis teiginys: ' + a + '\n' +
+    'Vėlesnis teiginys: ' + b + '\n\n' +
+    'Reikia patikrinti kontekstą.';
+
+  liveWarnings.prepend(warning);
+
+  if (navigator.vibrate) {
+    navigator.vibrate([150, 100, 150]);
+  }
+}
+
+function analyzeLiveConversation() {
+  if (!recording) return;
+
+  if (liveSession !== startedAt) {
+    liveSession = startedAt;
+    liveAlerts.clear();
+    liveWarnings.innerHTML = '';
+  }
+
+  const statements = finalText
+    .split(/[.!?;\n]+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 15);
+
+  const recent = statements.slice(-100);
+
+  for (let i = 0; i < recent.length; i++) {
+    for (let j = i + 1; j < recent.length; j++) {
+
+      const a = recent[i];
+      const b = recent[j];
+
+      const wordsA = new Set(liveWords(a));
+      const wordsB = new Set(liveWords(b));
+
+      const common = [...wordsA]
+        .filter(w => wordsB.has(w));
+
+      if (common.length < 2) continue;
+
+      const similarity = common.length /
+        Math.max(wordsA.size, wordsB.size);
+
+      if (similarity < 0.4) continue;
+
+      if (liveNegation(a) !== liveNegation(b)) {
+        addLiveWarning(
+          'Galimas teiginio pasikeitimas',
+          a, b
+        );
+      }
+
+      const numbersA = liveNumbers(a);
+      const numbersB = liveNumbers(b);
+
+      if (numbersA.length && numbersB.length &&
+          numbersA.join('|') !== numbersB.join('|')) {
+        addLiveWarning(
+          'Galimas skaičių neatitikimas',
+          a, b
+        );
+      }
+
+      const daysA = liveDays(a)
+        .map(w => w.split('dien')[0]);
+
+      const daysB = liveDays(b)
+        .map(w => w.split('dien')[0]);
+
+      if (daysA.length && daysB.length &&
+          daysA.join('|') !== daysB.join('|')) {
+        addLiveWarning(
+          'Galimas laiko neatitikimas',
+          a, b
+        );
+      }
+    }
+  }
+
+  liveStatus.textContent =
+    'Analizuojama realiuoju laiku | ' +
+    'Teiginiai: ' + statements.length +
+    ' | Perspėjimai: ' + liveAlerts.size;
+}
+
+setInterval(() => {
+  if (recording) {
+    analyzeLiveConversation();
+  } else if (liveSession) {
+    liveStatus.textContent =
+      'Analizė baigta | Perspėjimai: ' +
+      liveAlerts.size;
+  }
+}, 2000);
