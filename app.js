@@ -73,3 +73,63 @@ $('clearBtn').addEventListener('click',async()=>{
   if(confirm('Ar tikrai ištrinti visus šiame prototipe išsaugotus įrašus?')){await clearItems();$('audioPlayback').hidden=true;$('transcript').value='';await refreshList();}
 });
 (async()=>{await openDB();await refreshList();if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+const SpeechAPI = window.SpeechRecognition ||
+                  window.webkitSpeechRecognition;
+
+const speechBtn = document.createElement('button');
+speechBtn.textContent = 'Pradėti kalbos atpažinimą';
+speechBtn.type = 'button';
+speechBtn.style.margin = '12px 0';
+
+$('transcript').before(speechBtn);
+
+if (SpeechAPI) {
+  const recognition = new SpeechAPI();
+
+  recognition.lang = 'lt-LT';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  let active = false;
+  let previous = '';
+
+  speechBtn.onclick = () => {
+    if (active) {
+      recognition.stop();
+    } else {
+      previous = $('transcript').value.trim();
+      try {
+        recognition.start();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+  };
+
+  recognition.onstart = () => {
+    active = true;
+    speechBtn.textContent = 'Baigti kalbos atpažinimą';
+  };
+
+  recognition.onresult = (event) => {
+    let text = previous ? previous + '\n' : '';
+
+    for (let i = 0; i < event.results.length; i++) {
+      text += event.results[i][0].transcript + ' ';
+    }
+
+    $('transcript').value = text;
+  };
+
+  recognition.onend = () => {
+    active = false;
+    speechBtn.textContent = 'Pradėti kalbos atpažinimą';
+  };
+
+  recognition.onerror = (event) => {
+    alert('Atpažinimo klaida: ' + event.error);
+  };
+} else {
+  speechBtn.disabled = true;
+  speechBtn.textContent = 'Naršyklė nepalaiko kalbos atpažinimo';
+}
