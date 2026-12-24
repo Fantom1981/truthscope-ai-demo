@@ -170,7 +170,7 @@ function startSpeech() {
 
   try {
     speechPending = true;
-    recognition.start(currentStream.getAudioTracks()[0]);
+    recognition.start();
   } catch (err) {
     speechPending = false;
     $('recordMessage').textContent =
@@ -331,7 +331,12 @@ $('startBtn').addEventListener('click', async () => {
       }
     };
 
+    setTimeout(() => {
+  if (recording && recorder &&
+      recorder.state === 'inactive') {
     recorder.start();
+  }
+}, 1500);
 
     startedAt = Date.now();
     recording = true;
